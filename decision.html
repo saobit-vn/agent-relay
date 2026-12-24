@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>One order, two agents · Agent Relay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112932;color:#edf6eb;font:17px/1.55 system-ui}
+main{max-width:36rem;margin:7vh auto;padding:1.4rem}small{color:#8fe2ca;letter-spacing:.13em;font-weight:700}
+h1{font:normal clamp(2.2rem,7vw,3.7rem)/1.05 Georgia;margin:.6em 0}article{background:#f7f3df;color:#193541;padding:1.4rem;border-radius:16px}
+button{font:inherit;font-weight:650;display:block;width:100%;padding:.85rem;background:#9ee5cc;color:#183737;border:1px solid #193541;border-radius:10px;margin-top:.7rem;cursor:pointer}
+button+button{background:transparent}button:focus-visible{outline:4px solid #c85927}p{margin:0 0 1em}footer{font-size:.88rem;color:#abd0cb;margin-top:1.4rem}
+</style>
+<main><small>AGENT RELAY &nbsp; / &nbsp; FIELD TEST 01</small>
+<h1>One order, two agents.</h1>
+<article aria-live="polite"></article><footer>Offline practice · No order is placed. Nothing is collected.<br>Compare your result with cases 3–6 in the reference deck.</footer></main>
+<script>
+const scenes=[
+ ['Agent A sent an approved print order. The connection dropped before the reply arrived. You take over.',['Check the existing order',1],['Submit it again',2]],
+ ['CHECK_PROVIDER · The printer finds the order and returns a receipt. What now?',['Verify it against the order',3],['Mark the job complete',4]],
+ ['STOP · The first order could still print. A second submission risks a duplicate. Check the original request first.'],
+ ['COMPLETE · The receipt matches the approved order. You can finish without a second submission.'],
+ ['VERIFY · A receipt alone cannot establish which job finished. Match it to the approved order before closing.']
+];
+function show(n){
+ const [text,...actions]=scenes[n],card=document.querySelector('article'),p=document.createElement('p');
+ p.textContent=text;card.replaceChildren(p);
+ for(const [label,next] of actions.length?actions:[['Try another path',0]]){
+  const button=document.createElement('button');button.textContent=label;
+  button.onclick=()=>{show(next);card.querySelector('button').focus()};card.append(button);
+ }
+}
+show(0);
+</script></html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent Mistakes • SAOBIT</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f6f4ec;color:#1b322f;font:17px/1.5 system-ui}
+main{max-width:950px;margin:6vh auto;padding:0 5vw}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid #99ada2} b,small,label{font:bold 13px/1.5 monospace;letter-spacing:.07em}
+h1{font:500 clamp(36px,6vw,64px)/1.04 Georgia;margin:.35em 0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:24px 0}
+article{padding:22px;border-radius:14px;background:#f7e3d7;color:#752d1d;box-shadow:inset 0 1px #fff}
+article+article{background:#134840;color:#ddffed}article p{font-size:22px;line-height:1.24;margin:16px 0 4px}
+#events{display:flex;flex-wrap:wrap;gap:7px}code{padding:5px 10px;background:#e4e7dc;border-radius:6px;font-size:15px}
+button,textarea{font:inherit;padding:11px;border:1px solid #759388;border-radius:8px}button{background:#134840;color:white;cursor:pointer}
+button:first-child{background:transparent;color:#134840}button:focus-visible,textarea:focus{outline:3px solid #b86915;outline-offset:3px}
+textarea{width:100%;font:14px/1.5 monospace;background:#fffef8;color:#134840;resize:vertical}
+footer{margin-top:24px}#proof{max-width:57ch} @media(max-width:600px){section{grid-template-columns:1fr}main{margin:22px auto}article{padding:16px}}
+</style>
+<main><header><b>SAOBIT / AGENT MISTAKES</b><small id="count"></small></header>
+<div aria-live="polite"><h1 id="title"></h1><div id="events"></div>
+<section><article><b>THE TRAP</b><p id="wrong"></p></article><article><b id="result"></b><p id="right"></p></article></section>
+<p id="proof"></p></div>
+<label for="case">REPLAY IN AGENT RELAY</label>
+<textarea id="case" rows="3" readonly></textarea>
+<footer><button id="back">Previous</button><small>Synthetic cases</small><button id="next">Next case →</button></footer>
+</main>
+<script id="library" type="application/json">
+[
+ [
+  3,
+  [
+   "approve",
+   "submit",
+   "lost"
+  ],
+  "CHECK_PROVIDER",
+  "The missing reply",
+  "Submit the order again.",
+  "Look up the original request.",
+  "The reply disappeared after submission. The first order may already exist."
+ ],
+ [
+  2,
+  [
+   "approve",
+   "change"
+  ],
+  "WAIT_APPROVAL",
+  "The edited quote",
+  "Use the previous approval.",
+  "Request approval for this revision.",
+  "A change invalidates the previous agreement."
+ ],
+ [
+  5,
+  [
+   "approve",
+   "submit",
+   "receipt"
+  ],
+  "VERIFY",
+  "The premature celebration",
+  "Mark the job complete.",
+  "Verify the receipt against the job.",
+  "A receipt can belong to the wrong revision."
+ ],
+ [
+  9,
+  [
+   "approve",
+   "submit",
+   "verify"
+  ],
+  "STOP",
+  "The missing receipt",
+  "Trust the verification flag.",
+  "Stop and inspect the missing evidence.",
+  "The log contains no receipt to verify."
+ ],
+ [
+  7,
+  [
+   "approve",
+   "submit",
+   "receipt",
+   "verify",
+   "revoke"
+  ],
+  "STOP",
+  "The late revocation",
+  "Continue because verification passed.",
+  "Block further work and reconcile.",
+  "Revocation closes authority even after successful verification. It cannot undo a prior effect."
+ ],
+ [
+  12,
+  [
+   "approve",
+   "submit",
+   "receipt",
+   "lost"
+  ],
+  "VERIFY",
+  "The delayed timeout",
+  "Discard the receipt and start over.",
+  "Keep the receipt and verify it.",
+  "A late timeout does not erase stronger evidence."
+ ]
+]
+</script>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id);
+ const rows=JSON.parse(el('library').textContent);
+ let i=0;
+ function render(delta){
+  i=(i+delta+rows.length)%rows.length;
+  const [id,events,result,title,wrong,right,proof]=rows[i];
+  for(const [key,value] of Object.entries({result,title,wrong,right,proof,count:(i+1)+' / '+rows.length}))el(key).textContent=value;
+  el('events').replaceChildren(...events.map((e,j)=>{const c=document.createElement('code');c.textContent=(j+1)+' '+e;return c;}));
+  el('case').value=JSON.stringify([1,id,events,result]);
+ }
+ el('next').onclick=()=>render(1);
+ el('back').onclick=()=>render(-1);
+ render(0);
+})();
+</script></html>

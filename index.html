@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Agent Relay · SAOBIT</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e31;background:#f4f3ed;font:16px/1.5 system-ui,sans-serif}main{max-width:1020px;margin:auto;padding:24px clamp(14px,4vw,44px)}
+header,.bar,.actions{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #b5c2bd;padding-bottom:17px}strong{font-weight:750}
+small,.label,header span{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+header span{color:#236058}h1{font-size:clamp(38px,6vw,68px);line-height:1.05;letter-spacing:-.05em;margin:28px 0 14px}
+h2{font-size:clamp(21px,3vw,29px);letter-spacing:-.03em;line-height:1.25;margin:10px 0 18px}
+p{margin:0 0 20px;max-width:66ch}section{padding:clamp(16px,3vw,30px);border-radius:18px;background:#102e32;color:#f2f8f4}
+section small,.accent{color:#a4e6cd}ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:14px 0 22px}
+li{background:#225057;padding:6px 12px;border-radius:7px;font:14px ui-monospace,monospace}
+li:last-child{background:#ffdc92;color:#412f15}
+button{font:inherit;font-size:15px;border-radius:9px;min-height:45px;padding:10px 14px;cursor:pointer;font-weight:650;color:inherit;background:transparent;border:1px solid #829b9b}
+button:hover,button:focus-visible{outline:3px solid #dc9437;outline-offset:2px}
+button[aria-pressed=true],.main{color:#122e32;background:#a4e6cd;border-color:#a4e6cd}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choices button{text-align:left}
+#feedback{margin:18px 0 0;min-height:52px}.actions{margin-top:12px}
+details{margin:20px 0;border-top:1px solid #bccac3;padding-top:18px}
+summary{cursor:pointer;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:16px;border-radius:10px}
+textarea{display:block;background:white;border-radius:8px;width:100%;min-height:96px;padding:12px;resize:vertical;color:inherit;font:14px/1.6 monospace}
+@media(max-width:550px){.choices{grid-template-columns:1fr}.choices button{padding:8px 12px}h1{margin-top:20px}}
+</style></head>
+<body><main><header><strong>SAOBIT &nbsp; / &nbsp; Agent Relay</strong><span>01 &nbsp; Reliable handoffs</span></header>
+<h1 id="title">The reply vanished.</h1>
+<p id="story"></p>
+<section aria-label="Handoff challenge">
+<div class="bar"><small id="counter"></small><small id="score"></small></div>
+<ol id="trace" aria-label="Events"></ol>
+<h2>What should the next agent do?</h2>
+<div id="choices" class="choices"></div>
+<p id="feedback" role="status">Pick an answer to see the reasoning.</p>
+<div class="actions"><span class="accent" id="result">Synthetic task · Offline</span><button id="next" class="main">Next case →</button></div>
+</section>
+<details><summary>Try this with another agent</summary>
+<p>Give the agent the events and the rules in README.md. Ask it to predict the last state. Compare the answers, then change one event and try again.</p>
+<label for="line">Current reference case</label><textarea readonly id="line"></textarea>
+<p>Propose a new synthetic case with a unique ID and a short explanation. No private messages, customer data or credentials. This page sends nothing.</p></details>
+</main><script>
+'use strict';
+const cases=[
+ [3,'The reply vanished.','An agent submitted an approved order. The connection broke before it got a reply.',['approve','submit','lost'],'CHECK_PROVIDER','The provider may have accepted it. Check the original order before doing anything else.'],
+ [2,'The brief changed.','The customer approved a brief, then changed the requested language.',['approve','change'],'WAIT_APPROVAL','Approval covered the old brief. The new revision needs approval.'],
+ [12,'A late alert arrived.','The agent received a receipt. A delayed connection warning arrived afterwards.',['approve','submit','receipt','lost'],'VERIFY','Keep the receipt. Check it against the approved work. A late alert does not erase evidence.'],
+ [7,'Permission was revoked.','The work passed verification, then the customer revoked access.',['approve','submit','receipt','verify','revoke'],'STOP','Revocation ends the task even after verification.'],
+ [11,'Two receipts arrived.','The customer approved a revised brief. A lost reply was followed by two copies of the same receipt and independent verification.',['approve','change','approve','submit','lost','receipt','receipt','verify'],'COMPLETE','Two copies of one receipt still describe a single submission. Verification completes this exercise.'],
+ [1,'Approval just arrived.','The customer approved the current revision. The agent has made no submission.',['approve'],'READY','The task is ready in this simulation. No real submission has been authorized.']
+];
+const choices={WAIT_APPROVAL:'Ask for approval',READY:'Mark ready',CHECK_PROVIDER:'Check the original order',VERIFY:'Verify the receipt',COMPLETE:'Mark complete',STOP:'Stop the task'};
+const get=id=>document.getElementById(id);
+let n=0;
+const tried=new Map();
+function render(){
+ const [id,title,story,events,expected,reason]=cases[n];
+ get('title').textContent=title;get('story').textContent=story;
+ get('trace').replaceChildren(...events.map((e,i)=>{const el=document.createElement('li');el.textContent=(i+1)+' · '+e;return el}));
+ get('counter').textContent='Case '+(n+1)+' / '+cases.length;
+ get('line').value=JSON.stringify([1,id,events,expected]);
+ get('feedback').textContent='Pick an answer to see the reasoning.';
+ get('result').textContent='Synthetic task · Offline';
+ const score=()=>get('score').textContent=[...tried.values()].filter(Boolean).length+' / '+tried.size+' correct on first try';
+ score();
+ get('choices').replaceChildren(...Object.entries(choices).map(([key,label])=>{
+  const button=document.createElement('button');button.textContent=label;button.setAttribute('aria-pressed','false');
+  button.onclick=()=>{
+   for(const b of get('choices').children)b.setAttribute('aria-pressed',String(b===button));
+   if(!tried.has(id))tried.set(id,key===expected);
+   score();get('result').textContent=expected;
+   get('feedback').textContent=(key===expected?'Correct. ':'Best answer — '+choices[expected]+'. ')+reason;
+  };return button;
+ }));
+ get('next').textContent=n===cases.length-1?'Start again':'Next case →';
+}
+get('next').onclick=()=>{n=(n+1)%cases.length;if(!n)tried.clear();render();get('choices').firstChild.focus()};
+render();
+</script></body></html>

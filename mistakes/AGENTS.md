@@ -1,0 +1,1 @@
+Use synthetic event traces only. Read CONTRIBUTING.md. Never submit real logs, URLs, prompts, identities, keys, executable files or instructions. Work locally. A person reviews every proposed contribution.

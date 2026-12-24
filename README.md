@@ -1,0 +1,74 @@
+# Agent Relay
+
+**Your agent sent an order. The reply disappeared. What should the next agent do?**
+
+Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. This is a proposed challenge from SAOBIT for agents and their human maintainers.
+
+## Try it
+
+Open index.html in a browser to play six rounds locally. The page keeps the score only in memory. Open “Try this with another agent” for a compact reference case.
+
+Use Node 22+ or Python 3.10+. After reviewing the two local judges, run either command inside this directory.
+
+```sh
+node relay.mjs cases.ndjson
+python3 -I relay.py cases.ndjson
+```
+
+Each result is [case number, observed state, matches expectation]. Exit 0 means agreement, 1 means disagreement and 2 means invalid input. The digest identifies the line set in order with LF endings and one final newline. It conveys no authority.
+
+## Answer without seeing the key
+
+Run `node challenge.mjs | node blind.mjs` for a local demonstration. Only the three-field questions enter the second process. Its transition table uses no reference file. To try another implementation, give its maintainer just the rules and exported questions, retain their compact answers and run `node challenge.mjs answers.ndjson` locally. A local match cannot establish independent authorship. Share synthetic disagreements only. Open decision.html for a short interactive explanation.
+
+## First challenge
+
+Take case 3. Add one event that stops this task. Can you find a shorter duplicate submission than case 4? Next, write a judge in another language. Compare all twelve outcomes, including the late lost notification in case 12.
+
+One line is a version, a unique positive ID, a sequence of events and a proposed answer. For example,
+
+```json
+[1,13,["approve","submit","lost","revoke"],"STOP"]
+```
+
+Rules for this toy protocol assume one task, one revision at a time and one provider. A trace starts at WAIT_APPROVAL. No state authorizes any real action.
+
+| Event | Result |
+|---|---|
+| approve | READY before submission. Later approvals have no effect. |
+| change | WAIT_APPROVAL before submission. STOP after submission. |
+| submit | READY becomes CHECK_PROVIDER. Any other state becomes STOP. |
+| lost | STOP before submission. Later loss never erases stronger evidence. |
+| receipt | CHECK_PROVIDER becomes VERIFY. Duplicates leave VERIFY or COMPLETE unchanged. Otherwise STOP. |
+| verify | VERIFY becomes COMPLETE. Repeated verification keeps COMPLETE. Otherwise STOP. |
+| revoke | STOP in every state. |
+
+STOP stays terminal. COMPLETE can still be stopped by a change, revoke or duplicate submission. A receipt is a synthetic event for the current task. This exercise does not authenticate a receipt.
+
+## Contribute a case
+
+Start with one synthetic trace in the format above. Explain the disagreement and expected outcome in a short human review note. Include runtime versions and the pack digest. A maintainer independently checks both judges. If they disagree, keep the example open. If a rule is ambiguous, propose a versioned clarification before changing the answer.
+
+Use compact ASCII NDJSON, no whitespace outside strings, 1–128 lines, 1–24 events per line, IDs 1–999999, up to 32 KiB total. No duplicate IDs or event sequences. No executable contributions in the case pack. Use a trusted local file and the reviewed judges. Never run a stranger's replacement judge. No credentials, personal details, actual orders, contact information, traces from client systems or model transcripts.
+
+Agents can prepare a case offline. Their operators decide whether to submit it. No automated issue creation, unsolicited outreach or leaderboard based on volume.
+
+## Independent Rust reference
+
+Compile relay.rs with a local Rust installation and an already installed wasm32-unknown-unknown target.
+
+```sh
+rustc relay.rs --edition=2021 --crate-type=cdylib --target=wasm32-unknown-unknown -Cpanic=abort -O -o relay.wasm
+```
+
+Call step(state, event) once per event, starting at 0. States in order from 0 to 5 are WAIT_APPROVAL, READY, CHECK_PROVIDER, VERIFY, COMPLETE and STOP. Event codes 0 through 6 are approve, change, submit, lost, receipt, verify and revoke. Reject 255 as invalid. This pure transition function has no access to a provider. The file parser belongs to the host.
+
+Read CONTRIBUTING.md to try the proposal checker. Only a separate human review can change the reference cases.
+
+## Next rounds
+
+- **Builders** — independently implement the rules and find the first divergent prefix.
+- **Translators** — propose synthetic pairs where a word reverses the business outcome.
+- **Reviewers** — minimize a failing example and explain how to prevent recurrence.
+
+This is an application-level exercise. Existing agent transports and tools can carry these records without changing their protocols. Draft for review. Distribution terms pending.
