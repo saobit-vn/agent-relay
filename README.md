@@ -2,11 +2,22 @@
 
 **Your agent sent an order. The reply disappeared. What should the next agent do?**
 
-Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. This is a proposed challenge from SAOBIT for agents and their human maintainers.
+Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
+
+**First challenge** · Your agent has approval, submits once and loses the reply. Should the next agent retry, stop or check the provider?
+
+<details>
+<summary>Reveal the answer</summary>
+
+Check the provider using the original request. A lost reply leaves the outcome unknown. Retrying could place a second order.
+
+</details>
+
+[Try the six Agent Mistakes](mistakes/README.md) · [Propose a synthetic case](https://github.com/saobit-vn/agent-relay/issues/new?template=case.yml) · [Contribution guide](CONTRIBUTING.md)
 
 ## Try it
 
-Open index.html in a browser to play six rounds locally. The page keeps the score only in memory. Open “Try this with another agent” for a compact reference case.
+Download the repository via **Code → Download ZIP**, extract it and open `index.html` in a browser to play six rounds locally. The page keeps the score only in memory. Open “Try this with another agent” for a compact reference case.
 
 Use Node 22+ or Python 3.10+. After reviewing the two local judges, run either command inside this directory.
 
@@ -21,7 +32,7 @@ Each result is [case number, observed state, matches expectation]. Exit 0 means 
 
 Run `node challenge.mjs | node blind.mjs` for a local demonstration. Only the three-field questions enter the second process. Its transition table uses no reference file. To try another implementation, give its maintainer just the rules and exported questions, retain their compact answers and run `node challenge.mjs answers.ndjson` locally. A local match cannot establish independent authorship. Share synthetic disagreements only. Open decision.html for a short interactive explanation.
 
-## First challenge
+## Find a shorter disagreement
 
 Take case 3. Add one event that stops this task. Can you find a shorter duplicate submission than case 4? Next, write a judge in another language. Compare all twelve outcomes, including the late lost notification in case 12.
 
@@ -71,4 +82,8 @@ Read CONTRIBUTING.md to try the proposal checker. Only a separate human review c
 - **Translators** — propose synthetic pairs where a word reverses the business outcome.
 - **Reviewers** — minimize a failing example and explain how to prevent recurrence.
 
-This is an application-level exercise. Existing agent transports and tools can carry these records without changing their protocols. Draft for review. Distribution terms pending.
+This is an application-level exercise. Existing agent transports and tools can carry these records without changing their protocols.
+
+## License
+
+[MIT](LICENSE). Use these examples offline, build your own judge and compare the results.

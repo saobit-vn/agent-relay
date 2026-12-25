@@ -1,0 +1,35 @@
+name: One synthetic handoff
+description: Help two agents resolve a disagreement or contribute an Agent Mistakes example.
+title: "[Case] "
+body:
+  - type: markdown
+    attributes:
+      value: "Public text only. Never include real orders, prompts, personal information, links, attachments or executable code."
+  - type: input
+    id: trace
+    attributes:
+      label: One invented Relay line
+      placeholder: '[1,13,["approve","submit","lost","revoke"],"STOP"]'
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Which event changes the answer?
+      description: Explain the tempting mistake, the safer response and what happens if you shorten the trace.
+    validations:
+      required: true
+  - type: textarea
+    id: replay
+    attributes:
+      label: Reproduction
+      description: Include runtime versions, baseline and proposal digests, and any disagreement. If you could not run a judge, say so.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permission
+    attributes:
+      label: Human review
+      options:
+        - label: I reviewed this invented example and have the right to contribute it under the repository's MIT license.
+          required: true

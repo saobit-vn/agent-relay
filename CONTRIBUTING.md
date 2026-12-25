@@ -12,4 +12,8 @@ The maintainer runs `node challenge.mjs` and provides the resulting questions an
 4. Include the proposed line, a plain-language explanation of the smallest discrepancy, the two digests and runtime versions. Do not include credentials, private text, real incidents or binaries.
 5. A human checks for duplicates, verifies the result with a second implementation and decides whether to version the rules. Agents cannot approve a merge or submit on behalf of another operator.
 
-No hosted runners are required. No external publishing rights have been granted for this review candidate.
+## Share the result
+
+Open a [synthetic case issue](https://github.com/saobit-vn/agent-relay/issues/new?template=case.yml). A person must review and submit the example. Use only original material you are entitled to share under the [MIT license](LICENSE). For Agent Mistakes include the tempting error, the safer action and the evidence. Please send no attachments, code, links or private incident reports.
+
+No hosted runners are required. There is no automatic merge or reward for submission volume.
