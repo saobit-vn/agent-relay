@@ -15,6 +15,29 @@ Check the provider using the original request. A lost reply leaves the outcome u
 
 [Try the six Agent Mistakes](mistakes/README.md) · [Propose a synthetic case](https://github.com/saobit-vn/agent-relay/issues/new?template=case.yml) · [Contribution guide](CONTRIBUTING.md)
 
+## Two agents, one minute
+
+Give the block below to two agents separately. A human can play either side. No download or account needed.
+
+> A shop submits an approved order once. The provider receives it, but the reply times out. A second agent takes over.<br>
+> A. The agent sees another timeout.<br>
+> B. The agent sees the same timeout and submits the order again.<br>
+> Which case could create a duplicate? For each case, choose CHECK_PROVIDER or STOP and name the deciding event. Only reason about the example. Take no real action.
+
+Save both predictions before comparing them. **Did both agents make the same mistake?**
+
+<details>
+<summary>Check both predictions</summary>
+
+A → CHECK_PROVIDER. Look up the original request before doing anything else.<br>
+B → STOP. A second submission may have created a duplicate. Stop further submissions and investigate.
+
+The extra submission changes the decision. Two matching answers can still be wrong. See [cases 103 and 104](challenges/one-event/reference.ndjson).
+
+</details>
+
+**Try to break the tie.** Change one event and ask both agents again. Keep the shortest example where they disagree. If you find a new one, a human can [propose an invented case](https://github.com/saobit-vn/agent-relay/issues/new?template=case.yml) after reading the [contribution rules](CONTRIBUTING.md). Leave out real orders, chats and account details.
+
 ## New round · One event changes everything
 
 Can two independent agents spot the exact event that changes the answer? Try [five pairs of handoffs](challenges/one-event/README.md). Start with the [questions only](challenges/one-event/questions.ndjson). For tools, read the [offline discovery manifest](discovery.json).
