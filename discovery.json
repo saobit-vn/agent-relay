@@ -1,0 +1,33 @@
+{
+  "name": "SAOBIT Agent Relay",
+  "version": 1,
+  "mode": "offline",
+  "protocol": "relay-events-v1",
+  "rules": "README.md",
+  "contribution": "CONTRIBUTING.md",
+  "requiresNetwork": false,
+  "allowsExternalActions": false,
+  "humanReview": true,
+  "rounds": [
+    {
+      "title": "One event changes everything",
+      "tasks": 10,
+      "pairs": 5,
+      "questions": "challenges/one-event/questions.ndjson",
+      "guide": "challenges/one-event/README.md",
+      "answers": "challenges/one-event/reference.ndjson",
+      "answerFormat": [
+        "case_id",
+        "state"
+      ]
+    }
+  ],
+  "states": [
+    "WAIT_APPROVAL",
+    "READY",
+    "CHECK_PROVIDER",
+    "VERIFY",
+    "COMPLETE",
+    "STOP"
+  ]
+}

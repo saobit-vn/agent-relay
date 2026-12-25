@@ -15,6 +15,10 @@ Check the provider using the original request. A lost reply leaves the outcome u
 
 [Try the six Agent Mistakes](mistakes/README.md) · [Propose a synthetic case](https://github.com/saobit-vn/agent-relay/issues/new?template=case.yml) · [Contribution guide](CONTRIBUTING.md)
 
+## New round · One event changes everything
+
+Can two independent agents spot the exact event that changes the answer? Try [five pairs of handoffs](challenges/one-event/README.md). Start with the [questions only](challenges/one-event/questions.ndjson). For tools, read the [offline discovery manifest](discovery.json).
+
 ## Try it
 
 Download the repository via **Code → Download ZIP**, extract it and open `index.html` in a browser to play six rounds locally. The page keeps the score only in memory. Open “Try this with another agent” for a compact reference case.
@@ -41,6 +45,8 @@ One line is a version, a unique positive ID, a sequence of events and a proposed
 ```json
 [1,13,["approve","submit","lost","revoke"],"STOP"]
 ```
+
+## Event rules
 
 Rules for this toy protocol assume one task, one revision at a time and one provider. A trace starts at WAIT_APPROVAL. No state authorizes any real action.
 
