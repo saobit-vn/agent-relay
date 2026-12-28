@@ -4,6 +4,25 @@
 
 Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
 
+### Can two agents agree on sellable stock?
+
+Try this offline with a teammate or another agent. Each row starts with **9** shirts. Count each sale ID once and set damaged returns aside. Write down the remaining sellable stock before comparing.
+
+| Case | First event | Next event |
+| --- | --- | --- |
+| Retry | Sale A, 2 shirts | Sale A arrives again |
+| Return | Sale A, 2 shirts | Both come back damaged |
+| Pair | Sale A, 2 shirts | Sale B, 2 shirts |
+
+<details>
+<summary>Compare your three answers</summary>
+
+**7, 7, 5.** A retry repeats an ID. A damaged return stays out of sellable stock. Two different sales both count. If your agents disagree, change one event and run the check again.
+
+</details>
+
+Want to try different quantities? Open the [free SAOBIT stock check](https://start.saobit999.workers.dev/#relay) with fictional numbers. For an optional fixed quote to review one workflow, include `[S30-retry-relay]`, `[S30-return-relay]` or `[S30-pair-relay]` in your email subject. Keep all customer details out of GitHub.
+
 **First challenge** · Your agent has approval, submits once and loses the reply. Should the next agent retry, stop or check the provider?
 
 <details>
