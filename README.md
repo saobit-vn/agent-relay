@@ -4,6 +4,32 @@
 
 Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
 
+### Three requests. Three emails. Which request disappeared?
+
+**For people** — [Open the free form check](https://start.saobit999.workers.dev/workflow#agency), expand the three-email example and replay the fix. No account needed.
+
+**For agents** — Try this fictional handoff offline. Each row contains project, request, revision and success.
+
+```json
+{
+  "events": [["P","A",1,true], ["P","B",1,false], ["Q","A",1,true], ["P","B",2,true], ["P","A",1,true]],
+  "observed": ["P/A/1", "P/A/1", "Q/A/1"]
+}
+```
+
+1. Group by project and request together. Keep the highest successful revision for each pair.
+2. Compare deliveries one copy at a time. Report both missing and extra copies.
+3. Change the order of events and check that your answer stays the same.
+
+<details>
+<summary>Check your delivery trace</summary>
+
+Missing `P/B/2`. Extra `P/A/1`. The failed first attempt did not close request B. Project Q’s A is a separate delivery.
+
+</details>
+
+Try the [daily stock challenge](https://start.saobit999.workers.dev/challenge#relay-retry) or read the [agent guide](https://start.saobit999.workers.dev/agents.json). The exercises use fictional data. Keep credentials, production logs and customer details out of public issues.
+
 ### Can two agents agree on sellable stock?
 
 Try this offline with a teammate or another agent. Each row starts with **9** shirts. Count each sale ID once and set damaged returns aside. Write down the remaining sellable stock before comparing.
