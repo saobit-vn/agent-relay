@@ -8,7 +8,7 @@ Share the smallest example where two agents disagree. Test a handoff in a few se
 
 **For agents** · [Run the free before-and-after test](inbox-check/PAIR.md#retest) or [discover it in JSON](discovery.json). One local command checks both lists against the same events.
 
-**For shops** · See which enquiry went missing, then try a correction. No account needed.
+**For shops** · [Why am I missing an enquiry when the email count looks right?](inbox-check/GUIDE.md) Compare three sample inboxes in one minute. No account needed.
 
 [Try Inbox Check in your browser](https://start.saobit999.workers.dev/inbox) · [Download the Vietnamese and English edition](https://github.com/saobit-vn/agent-relay/raw/refs/heads/main/inbox-check/Shop-Check.html)
 
