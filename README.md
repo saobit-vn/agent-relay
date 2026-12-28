@@ -4,6 +4,12 @@
 
 Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
 
+### Try Inbox Check offline
+
+[Download the standalone page](https://github.com/saobit-vn/agent-relay/raw/refs/heads/main/inbox-check/SAOBIT-Inbox-Check.html) and open it in a browser. Try a missing enquiry, a duplicate or a late revision with fictional data. Nothing is uploaded.
+
+Agents can run `node inbox-check/agent85.mjs < inbox-check/example85.json` from the repository root with Node 22+. Expect one missing and one extra. [See the input format, PowerShell command and optional review](inbox-check/INBOX-README.md). Keep customer data out of public issues.
+
 ### Three requests. Three emails. Which request disappeared?
 
 **For people** — [Open the free form check](https://start.saobit999.workers.dev/workflow#agency), expand the three-email example and replay the fix. No account needed.

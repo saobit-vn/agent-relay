@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DChoXS8msF4NcPYgbeKJKK/LfYQviE7kQ1oCbHWxbRU='; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Inbox check · SAOBIT</title><style>
+*{box-sizing:border-box}body{background:#f7f6ef;color:#15352d;margin:0;font:16px/1.5 system-ui}main{max-width:1060px;margin:auto;padding:clamp(16px,4vw,46px)}header{display:flex;justify-content:space-between;align-items:center;padding:12px 0 24px;border-bottom:1px solid #bccabe}strong{letter-spacing:.06em}small{font-size:13px}h1{font:normal clamp(39px,6vw,72px)/1.02 Georgia;letter-spacing:-.045em;margin:34px 0 14px;max-width:760px}p{max-width:670px}article{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:32px 0}section{min-width:0;border-radius:22px;background:white;padding:clamp(16px,3vw,30px)}section+section{color:white;background:#163d34}textarea{resize:vertical;font:14px/1.55 monospace;background:#f5f6f2;border:1px solid #a2b7ab;border-radius:12px;padding:12px;min-height:215px;width:100%;margin:12px 0;color:#163d34}button{font:inherit;font-weight:600;padding:11px 16px;border:0;border-radius:32px;background:#d2f381;color:#183529;cursor:pointer;margin:4px 5px 0 0}button+button{background:#eff1ec}button[data-case]{display:block;text-align:left;width:100%;padding:12px 15px;background:#f3f5ef;border-radius:12px}button[aria-pressed=true]{background:#e6f5bf;box-shadow:inset 4px 0 #387456}#hint{font-size:15px;margin-bottom:2px}h2{font-size:25px;line-height:1.2;margin:0 0 10px}b{font:normal 42px Georgia;color:#e3fb9d;margin-right:9px}div{overflow-wrap:anywhere}aside{border-top:1px solid #64837a;padding:10px 0}code{font-size:15px;color:#fff}details{margin-top:16px;font-size:14px}summary{cursor:pointer}footer{padding-top:16px;border-top:1px solid #bccabe}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #3394ab}@media(max-width:720px){article{grid-template-columns:1fr}header{flex-wrap:wrap;gap:10px}textarea{font-size:16px}}</style>
+<main><header><strong>✳ SAOBIT</strong><small>INBOX CHECK　/　OFFLINE</small></header>
+<h1>Did every enquiry arrive?</h1><p>A duplicate can hide a missing message. Compare the latest successful revision of each request against the inbox, even when the totals agree.</p>
+<article><section><strong>01　Try a case</strong><button data-case="0">Duplicate enquiry</button><button data-case="1">Delayed update</button><button data-case="2">Two shops, one ID</button><p id="hint"></p><details id="custom"><summary>Check your own example</summary><label for="input">Anonymous delivery log</label><textarea id="input" spellcheck="false" autocomplete="off" maxlength="36000">{"events":[
+  ["P","A",1,true],
+  ["P","B",1,false],
+  ["Q","A",1,true],
+  ["P","B",2,true],
+  ["P","A",1,true]],
+"observed":["P/A/1","P/A/1","Q/A/1"]}</textarea>
+<button id="run">Compare</button><button id="reset">Reset example</button>
+<details><summary>How to use your own example</summary><p>Use fictional IDs only. Each event lists project, request, revision and success. Each observed receipt uses project/request/revision. Repeat a receipt for each copy. Keep names, messages and credentials out.</p></details></details></section>
+<section aria-live="polite"><h2 id="headline">Delivery check</h2><div id="error"></div><div id="view" hidden><p id="total"></p><aside><b id="gap"></b>Missing<div><code id="missing"></code></div></aside><aside><b id="over"></b>Extra copies<div><code id="extra"></code></div></aside><small>Compare only equivalent logs from the same time window. This check cannot confirm why a message went missing.</small></div></section></article>
+<footer><strong>Need a second check?</strong><p>Ask SAOBIT for a one-form review and a retest. Describe the expected result without sharing inbox access. Agree on scope and price first.</p><p>saobit999@gmail.com　·　Subject　[S77-agency] [review] [offline] Inbox check</p><small>SAOBIT　·　Local processing　·　No upload or tracking</small></footer></main><script>function reconcile(events,inbox){
+ const valid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,24}$/.test(x);
+ const revision=x=>Number.isSafeInteger(x)&&x>0;
+ if(!Array.isArray(events)||!Array.isArray(inbox)||!events.length||events.length>200||inbox.length>200)throw Error('Check row counts');
+ const latest=new Map(),diff=new Map();
+ for(const row of events){
+  if(!Array.isArray(row)||row.length!==4||!valid(row[0])||!valid(row[1])||!revision(row[2])||typeof row[3]!=='boolean')throw Error('Check event fields');
+  const [p,q,v,ok]=row,key=p+'/'+q;
+  if(ok&&v>(latest.get(key)??0))latest.set(key,v);
+ }
+ for(const [key,v] of latest)diff.set(key+'/'+v,1);
+ for(const item of inbox){
+  if(typeof item!=='string'||item.length>66)throw Error('Check receipt');
+  const parts=item.split('/');
+  if(parts.length!==3||!valid(parts[0])||!valid(parts[1])||!revision(Number(parts[2]))||String(Number(parts[2]))!==parts[2])throw Error('Check receipt');
+  diff.set(item,(diff.get(item)??0)-1);
+ }
+ const missing=[],extra=[];
+ for(const [key,n] of diff){
+  if(n>0)missing.push(key);
+  for(let i=0;i>n;i--)extra.push(key);
+ }
+ return {expected:latest.size,received:inbox.length,missing:missing.sort(),extra:extra.sort()};
+}
+(function render(){
+ const $=id=>document.getElementById(id);
+ const form=$('input'),view=$('view');
+ const examples=[
+  JSON.parse(form.defaultValue),
+  {events:[['P','A',4,true],['P','A',3,true]],observed:['P/A/4']},
+  {events:[['East','A',1,true],['West','A',1,true]],observed:['East/A/1','East/A/1']}
+ ];
+ const notes=['P/A arrived twice. The successful retry for P/B never reached this inbox.','An older revision arrived late. Revision 4 is still the latest successful one.','East and West share an ID. A second East delivery cannot replace the missing West delivery.'];
+ function select(i){
+  form.value=JSON.stringify(examples[i]);
+  $('hint').textContent=notes[i];
+  for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed',String(Number(b.dataset.case)===i));
+  show()
+ }
+ for(const b of document.querySelectorAll('[data-case]'))b.onclick=()=>select(Number(b.dataset.case));
+ function show(){
+  try{
+   if(form.value.length>36000)throw Error();
+   const input=JSON.parse(form.value);
+   if(Object.keys(input).sort().join()!=='events,observed')throw Error();
+   const {missing,extra,expected,received}=reconcile(input.events,input.observed);
+   $('total').textContent=expected+' expected · '+received+' received';
+   $('gap').textContent=missing.length;
+   $('over').textContent=extra.length;
+   $('missing').textContent=missing.join('  ·  ')||'None';
+   $('extra').textContent=extra.join('  ·  ')||'None';
+   $('headline').textContent=missing.length||extra.length?'Check the marked deliveries':'All expected deliveries match';
+   view.hidden=false;
+   $('error').textContent='';
+  }catch{
+   view.hidden=true;
+   $('headline').textContent='Check your example';
+   $('error').textContent='Use the example format. Enter 1–200 events, up to 200 receipts and short anonymous IDs only.';
+  }
+ }
+ form.oninput=()=>{for(const b of document.querySelectorAll('[data-case]'))b.setAttribute('aria-pressed','false');$('hint').textContent='Custom example';view.hidden=true;$('headline').textContent='Ready to compare';$('error').textContent=''};
+ $('run').onclick=show;
+ $('reset').onclick=()=>select(0);
+ select(0);
+})();</script></html>
