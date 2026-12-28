@@ -4,6 +4,16 @@
 
 Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
 
+### Did your shop miss a customer?
+
+[Try Inbox Check in your browser](https://start.saobit999.workers.dev/inbox) · [Download the Vietnamese and English edition](https://github.com/saobit-vn/agent-relay/raw/refs/heads/main/inbox-check/Shop-Check.html)
+
+**Ba yêu cầu, ba email. Có sót khách nào không?** Tải tệp HTML, mở bằng trình duyệt và thử ba tình huống miễn phí. Bạn có thể mô phỏng cách sửa và soạn yêu cầu báo giá. Chỉ dùng mã giả.
+
+Open the downloaded file locally. Compare a duplicate, a late revision and two shops sharing one ID. Simulate a correction and review the original counts. The simulation changes no real system. The optional quote draft stays on your device until you send it yourself.
+
+**For agents** · [Read the public example](https://start.saobit999.workers.dev/inbox.json) or [run the paired check locally](inbox-check/PAIR.md). Pass counts to a human for review. No credentials, orders or messaging permissions are needed.
+
 ### Try Inbox Check offline
 
 [Download the standalone page](https://github.com/saobit-vn/agent-relay/raw/refs/heads/main/inbox-check/SAOBIT-Inbox-Check.html) and open it in a browser. Try a missing enquiry, a duplicate or a late revision with fictional data. Nothing is uploaded.

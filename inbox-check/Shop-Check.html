@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-TVpnLdc8q3yTTAHchynIlEM127Vmi5ViBYGO0vB+e+g='; script-src 'sha256-6F6gI+6Ra9nJF5v2inVecrVNfcaQXgK736NnCHYlPAM='; form-action 'none'; base-uri 'none'">
+<title>SAOBIT · Inbox Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#11382f;font:16px/1.55 system-ui,sans-serif}main{width:min(1080px,93%);margin:auto;padding-bottom:60px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding:18px 0;border-bottom:1px solid #ccd5ca}header strong{font:bold 18px system-ui;letter-spacing:.08em}button,textarea,select{font:inherit;color:inherit;border:1px solid #cbd9ce;border-radius:14px;background:#fff;padding:11px 15px;max-width:100%}select{width:100%;margin:8px 0}button,select,summary{cursor:pointer}button{font-weight:600}button:hover{border-color:#528569}button:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #159889;outline-offset:2px}h1{font:normal clamp(2.3rem,5vw,4rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:30px 0 14px;max-width:890px}h2{margin:0;font-size:1.2rem}p{margin:10px 0 18px;max-width:760px}small{font-size:14px}article,.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,footer{padding:clamp(16px,3vw,30px);background:#fff;border-radius:22px;min-width:0}article{margin:24px 0 16px}article section+section{background:#123c33;color:#fff}.pair{margin:18px 0}.pair div{border-block:1px solid #628178;padding:14px 0;min-width:0}.pair b{display:block;font:normal 46px Georgia;color:#def795}.pair span{font-size:14px;display:block}.accent{background:#def795;color:#103c31;border:1px solid transparent}summary{padding:12px 0;font-weight:600}textarea{display:block;width:100%;min-height:156px;font:14px/1.55 monospace;resize:vertical;margin:12px 0;overflow-wrap:anywhere;background:#f8f9f6}#draft{min-height:205px}#error{color:#972e1e;font-weight:600}#error:empty{display:none}.tag{font:600 12px system-ui;letter-spacing:.1em;color:#46665b}.cost{padding:14px;border-left:4px solid #9ac658;background:#f1f6e9}button:disabled{opacity:.45;cursor:default}#result{margin:12px 0}#note{font-size:14px}#change{color:#e1f699}footer p{max-width:850px}[hidden]{display:none!important}
+@media(max-width:740px){article{grid-template-columns:1fr}textarea{font-size:16px}main{width:91%}button{font-size:15px}h1{font-size:2.25rem}header strong{font-size:15px}.tag{font-size:11px}#draft{min-height:340px}}
+html[lang=vi] h1{font-family:"Segoe UI",Arial,sans-serif;font-weight:650;line-height:1.18;letter-spacing:normal}select{overflow:hidden;text-overflow:ellipsis}</style></head>
+<body><main><header><strong>✳ SAOBIT</strong><span class="tag">INBOX CHECK</span><button id="lang">English</button></header>
+<h1 data-i="title"></h1><p data-i="intro"></p>
+<article><section><h2 data-i="first"></h2><label for="scenario" data-i="choose"></label><select id="scenario"><option data-i="dup"></option><option data-i="late"></option><option data-i="shops"></option></select>
+<p id="hint"></p><details id="custom"><summary data-i="own"></summary><small data-i="format"></small><textarea id="input" aria-label="JSON" maxlength="36000" spellcheck="false" autocomplete="off"></textarea><button data-i="run" id="run"></button></details>
+<p id="error" role="alert"></p><div class="line"><button class="accent" id="retry" data-i="retry"></button><button id="reset" data-i="reset"></button></div></section>
+<section aria-live="polite"><small id="mode"></small><h2 id="result"></h2><div id="stats"><div class="pair"><div><b id="lost"></b><span data-i="missing"></span></div><div><b id="extra"></b><span data-i="extra"></span></div></div><p id="change"></p><p id="note"></p></div><small data-i="limits"></small></section></article>
+<footer><h2 data-i="offer"></h2><p data-i="scope"></p><p class="cost" data-i="terms"></p>
+<details id="brief"><summary data-i="request"></summary><p data-i="safe"></p><label for="source" data-i="source"></label><select id="source"><option data-i="human"></option><option data-i="agent"></option></select>
+<p data-i="send"></p><b>saobit999@gmail.com</b><textarea id="draft" aria-label="Review draft" readonly spellcheck="false"></textarea><button id="select" data-i="select"></button><p data-i="manual"></p></details></footer>
+</main><script>// Input must contain synthetic or pseudonymous event and receipt keys only.
+function reconcile(events,inbox){
+ const valid=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,24}$/.test(x);
+ const revision=x=>Number.isSafeInteger(x)&&x>0;
+ if(!Array.isArray(events)||!Array.isArray(inbox)||!events.length||events.length>200||inbox.length>200)throw Error('Check row counts');
+ const latest=new Map(),diff=new Map();
+ for(const row of events){
+  if(!Array.isArray(row)||row.length!==4||!valid(row[0])||!valid(row[1])||!revision(row[2])||typeof row[3]!=='boolean')throw Error('Check event fields');
+  const [p,q,v,ok]=row,key=p+'/'+q;
+  if(ok&&v>(latest.get(key)??0))latest.set(key,v);
+ }
+ for(const [key,v] of latest)diff.set(key+'/'+v,1);
+ for(const item of inbox){
+  if(typeof item!=='string'||item.length>66)throw Error('Check receipt');
+  const parts=item.split('/');
+  if(parts.length!==3||!valid(parts[0])||!valid(parts[1])||!revision(Number(parts[2]))||String(Number(parts[2]))!==parts[2])throw Error('Check receipt');
+  diff.set(item,(diff.get(item)??0)-1);
+ }
+ const missing=[],extra=[];
+ for(const [key,n] of diff){
+  if(n>0)missing.push(key);
+  for(let i=0;i>n;i--)extra.push(key);
+ }
+ return {expected:latest.size,received:inbox.length,missing:missing.sort(),extra:extra.sort()};
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+let vi=true,index=0,stage='first',data=null,base=null;
+const t=(a,b)=>vi?a:b;
+function strings(){
+ return {
+ title:t('Ba yêu cầu, ba email. Có sót khách nào không?','Three enquiries, three emails. Did one go missing?'),
+ intro:t('Một email trùng có thể che mất một yêu cầu. Thử đối chiếu miễn phí ngay trên máy. Chỉ dùng mã giả.','A duplicate email can hide a missing enquiry. Check for free on this device. Use fictional IDs only.'),
+ first:t('01  ·  Đối chiếu hộp thư','01  ·  Check delivery'),choose:t('Chọn một tình huống','Choose an example'),
+ dup:t('Một email bị lặp','Duplicate email'),late:t('Bản cập nhật đến muộn','Late revision'),shops:t('Hai cửa hàng cùng mã đơn','Same order ID in two shops'),
+ own:t('Thử với dữ liệu giả của bạn','Try your own fictional example'),
+ format:t('Mỗi dòng events gồm mã dự án, mã yêu cầu, phiên bản và trạng thái thành công. Trong observed, ghi từng bản nhận được theo dạng dự án/yêu cầu/phiên bản. Không nhập dữ liệu thật.','Each events row contains project, request, revision and success. In observed, list each copy as project/request/revision. Never enter real data.'),
+ run:t('Đối chiếu','Compare'),retry:t('Mô phỏng sau khi sửa','Simulate a fix'),reset:t('Đặt lại','Reset'),
+ missing:t('Thiếu','Missing'),extra:t('Bản dư','Extra copies'),
+ limits:t('Chỉ đối chiếu cùng khoảng thời gian. Kết quả không xác định nguyên nhân hay chứng minh hệ thống thật đã được sửa.','Compare the same time window. These counts cannot establish a cause or prove a live repair.'),
+ offer:t('Muốn kiểm tra quy trình của cửa hàng?','Want a check on your own workflow?'),
+ scope:t('SAOBIT có thể kiểm tra một biểu mẫu và một hộp thư thử nghiệm bằng dữ liệu giả. Bạn nhận báo cáo sai lệch, các bước tái hiện và một lần kiểm tra lại.','SAOBIT can test one form and one test inbox with fictional data. You get a discrepancy report, reproduction steps and one retest.'),
+ terms:t('Dùng công cụ miễn phí. Dịch vụ kiểm tra có phí chỉ bắt đầu khi hai bên thống nhất phạm vi, giá và điều kiện thanh toán. Sửa lỗi tính riêng.','The tool is free. A paid review begins only after agreement on scope, price and payment terms. Repairs are quoted separately.'),
+ request:t('Soạn yêu cầu báo giá','Prepare a quote request'),safe:t('Mẫu thư chỉ gồm số liệu tổng hợp. Không gửi mật khẩu, địa chỉ khách hàng hoặc nội dung email.','Only totals go into the draft. Never send passwords, customer addresses or message contents.'),
+ source:t('Bạn đang kiểm tra bằng cách nào?','How did you check?'),human:t('Tự kiểm tra','By myself'),agent:t('Có trợ lý AI hỗ trợ','With an AI agent'),
+ send:t('Địa chỉ nhận','Send to'),select:t('Chọn nội dung thư','Select draft'),manual:t('Sao chép dòng đầu làm tiêu đề. Hãy đọc lại trước khi gửi bằng ứng dụng email của bạn. Công cụ không tự gửi thư.','Use the first line as the subject. Review and send from your email app. This tool sends nothing.')
+ };
+}
+const examples=[
+ {events:[['Shop','A',1,true],['Shop','B',1,false],['Shop','C',1,true],['Shop','B',2,true]],observed:['Shop/A/1','Shop/A/1','Shop/C/1']},
+ {events:[['Shop','A',4,true],['Shop','A',3,true]],observed:['Shop/A/4']},
+ {events:[['East','A',1,true],['West','A',1,true]],observed:['East/A/1','East/A/1']}
+];
+function render(){
+ const labels=strings();
+ document.documentElement.lang=vi?'vi':'en';$('lang').textContent=t('English','Tiếng Việt');
+ for(const el of document.querySelectorAll('[data-i]'))el.textContent=labels[el.dataset.i];
+ $('hint').textContent=index<0?t('Ví dụ tự nhập. Chỉ dùng mã giả.','Custom example. Use fictional IDs only.'):[
+ t('Thư A đến hai lần. Thư B bị thiếu dù lần gửi thứ hai thành công.','A arrived twice. B is missing despite a successful retry.'),
+ t('Phiên bản 3 đến sau phiên bản 4. Chỉ bản 4 cần có trong hộp thư.','Revision 3 arrived after revision 4. Only revision 4 is expected.'),
+ t('Thư của East bị lặp. Thư của West bị thiếu.','East arrived twice. West is missing.')][index];
+ $('error').textContent=stage==='error'?t('Kiểm tra định dạng. Cần 1–200 sự kiện và tối đa 200 bản nhận, mỗi mã gồm 1–24 chữ hoặc số ASCII, dấu gạch ngang hoặc gạch dưới.','Check the format. Use 1–200 events, up to 200 receipts and IDs of 1–24 ASCII letters, digits, underscores or hyphens.'):'';
+ $('stats').hidden=!data;$('retry').disabled=!data||stage==='sim'||!data.missing.length&&!data.extra.length;
+ $('mode').textContent=stage==='sim'?t('MÔ PHỎNG','SIMULATION'):t('ĐỐI CHIẾU','COMPARISON');
+ $('result').textContent=data?t('Dự kiến '+data.expected+' · Đã nhận '+data.received,data.expected+' expected · '+data.received+' received'):t('Chờ đối chiếu','Waiting for comparison');
+ $('draft').value='';$('brief').hidden=!data;
+ if(!data)return;
+ $('lost').textContent=data.missing.length;$('extra').textContent=data.extra.length;
+ $('change').textContent=stage==='sim'?t('Mô phỏng bằng cách bỏ bản dư và thêm bản thiếu.','Simulated by removing extra copies and adding missing ones.')+' '+(base.extra.length+base.missing.length)+' → 0':'';
+ $('note').textContent=data.missing.length||data.extra.length?t('Bước tiếp theo · Kiểm tra mã dự án và phiên bản trước khi thử gửi lại.','Next step · Check project IDs and revisions before retrying.'):t('Các bản nhận khớp với dữ liệu đã nhập.','The receipts match the example.');
+ const channel=$('source').selectedIndex?'assisted':'human';
+ const scope=index<0?t('Dữ liệu giả tự nhập','Custom fictional example'):t('Ví dụ minh họa','Demo example');
+ $('draft').value='[S77-agency] [review] ['+channel+'] Inbox Check '+(vi?'VI':'EN')+'\n\n'+t('Nhờ SAOBIT đánh giá và báo giá kiểm tra một biểu mẫu với một hộp thư thử nghiệm.','Please assess feasibility and quote one form and one test inbox.')+'\n'+scope+t(' · Lần đầu',' · First check')+'\n'+t('Thiếu ','Missing ')+base.missing.length+' · '+t('Dư ','Extra ')+base.extra.length+'\n'+t('Nền tảng — \nKết quả mong muốn — \nVui lòng xác nhận giá trước khi thực hiện.','Platform — \nExpected outcome — \nPlease confirm the price before starting.');
+}
+function run(){
+ try{
+  const x=JSON.parse($('input').value);
+  if(Object.keys(x).sort().join()!=='events,observed'||$('input').value.length>36000)throw Error();
+  data=base=reconcile(x.events,x.observed);stage='first';
+ }catch{stage='error';data=base=null}
+ render();
+}
+function choose(){index=$('scenario').selectedIndex;$('input').value=JSON.stringify(examples[index],null,2);run()}
+$('scenario').onchange=choose;$('reset').onclick=choose;
+$('input').oninput=()=>{index=-1;stage='pending';base=data=null;render()};
+$('run').onclick=run;
+$('retry').onclick=()=>{
+ if(!base)return;
+ const x=JSON.parse($('input').value),observed=x.observed.slice();
+ for(const k of base.extra)observed.splice(observed.indexOf(k),1);
+ data=reconcile(x.events,observed.concat(base.missing));stage='sim';render();
+};
+$('lang').onclick=()=>{vi=!vi;render()};$('source').onchange=render;
+$('select').onclick=()=>{$('draft').focus();$('draft').select()};
+choose();
+</script></body></html>
