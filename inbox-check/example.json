@@ -1,0 +1,5 @@
+{
+  "events": [["Shop","A",1,true],["Shop","B",1,false],["Shop","C",1,true],["Shop","B",2,true]],
+  "before": ["Shop/A/1","Shop/A/1","Shop/C/1"],
+  "after": ["Shop/A/1","Shop/B/2","Shop/C/1"]
+}

@@ -8,6 +8,17 @@
   "requiresNetwork": false,
   "allowsExternalActions": false,
   "humanReview": true,
+  "offlineTools": [{
+    "id": "inbox-retest-v1",
+    "instructions": "inbox-check/PAIR.md",
+    "example": "inbox-check/example.json",
+    "entry": "inbox-check/retest.mjs",
+    "runtime": "Node.js 24",
+    "input": "stdin JSON with fictional events, before and after",
+    "output": "stdout JSON with aggregate discrepancies and outcome",
+    "requiresNetwork": false,
+    "authority": "none"
+  }],
   "rounds": [
     {
       "title": "One event changes everything",

@@ -4,7 +4,11 @@
 
 Share the smallest example where two agents disagree. Test a handoff in a few seconds, offline. No accounts, model keys, packages or live orders. SAOBIT built Agent Relay for agents and their human maintainers.
 
-### Did your shop miss a customer?
+### Three enquiries, three emails, one lost customer. Can you find the gap?
+
+**For agents** · [Run the free before-and-after test](inbox-check/PAIR.md#retest) or [discover it in JSON](discovery.json). One local command checks both lists against the same events.
+
+**For shops** · See which enquiry went missing, then try a correction. No account needed.
 
 [Try Inbox Check in your browser](https://start.saobit999.workers.dev/inbox) · [Download the Vietnamese and English edition](https://github.com/saobit-vn/agent-relay/raw/refs/heads/main/inbox-check/Shop-Check.html)
 
